@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Resultado - Analizador Léxico + Autocorrector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>📊 Resultados del Análisis Léxico y Autocorrección</h1>
+
+    <section class="box">
+      <h2>📝 Texto original</h2>
+      <pre class="original">{{ original }}</pre>
+    </section>
+
+    <section class="box">
+      <h2>🔄 Texto normalizado</h2>
+      <pre class="normalized">{{ texto_norm }}</pre>
+    </section>
+
+    <section class="box">
+      <h2>🛠️ Texto reparado (errores léxicos sustituidos)</h2>
+      <pre class="repaired">{{ texto_reparado }}</pre>
+    </section>
+
+    <section class="box">
+      <h2>✨ Texto autocorregido final</h2>
+      <pre class="corrected">{% for tipo, original, corregido in tokens %}{% if tipo == "PALABRA" %}{% if original != corregido %}<span style="color:#22c55e; font-weight:bold">{{ corregido }}</span>{% else %}{{ original }}{% endif %}{% elif tipo == "PUNTUACION" %}{{ corregido }}{% else %}{{ corregido }}{% endif %}{% if not loop.last and tokens[loop.index][0] != "PUNTUACION" %} {% endif %}{% endfor %}</pre>
+    </section>
+
+    <section class="box">
+      <h2>🎯 Tokens detectados ({{ tokens|length }})</h2>
+      <table class="tokens">
+        <thead><tr><th>#</th><th>Tipo</th><th>Lexema original</th><th>Corrección</th></tr></thead>
+        <tbody>
+        {% for tipo, original, corregido in tokens %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ tipo }}</strong></td>
+            <td>{{ original }}</td>
+            <td>{% if original != corregido %}<b style="color:#22c55e">{{ corregido }}</b>{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Sección mejorada de errores léxicos con más detalle -->
+    <section class="box">
+      <h2>⚠️ Errores léxicos detectados</h2>
+      
+      {% if errores %}
+        <h3 style="color:#ef4444; margin-top:15px">Caracteres inválidos ({{ errores|length }})</h3>
+        <ul class="errors">
+        {% for e in errores %}
+          <li>❌ Carácter inválido: <code>{{ e }}</code></li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if errores_lexicos %}
+        <h3 style="color:#f59e0b; margin-top:15px">Palabras no reconocidas ({{ errores_lexicos|length }})</h3>
+        <table class="tokens" style="margin-top:10px">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Palabra original</th>
+              <th>Sugerencia</th>
+              <th>Razón</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for error in errores_lexicos %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td><code style="color:#ef4444; font-weight:bold">{{ error.original }}</code></td>
+              <td>
+                {% if error.sugerencia %}
+                  <span style="color:#22c55e">{{ error.sugerencia }}</span>
+                {% else %}
+                  <span style="color:#6b7280">Sin sugerencia</span>
+                {% endif %}
+              </td>
+              <td style="font-size:0.9em; color:#9ca3af">{{ error.razon }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+
+      {% if not errores and not errores_lexicos %}
+        <p style="color:#22c55e">✅ No se detectaron errores léxicos.</p>
+      {% endif %}
+    </section>
+
+    <section class="box">
+      <h2>📚 Tabla de símbolos (palabras únicas: {{ tabla|length }})</h2>
+      <div class="symbols">
+      {% for p in tabla %}
+        <span class="symbol">{{ p }}</span>
+      {% endfor %}
+      </div>
+    </section>
+
+    <form action="{{ url_for('descargar') }}" method="post" style="margin-top: 20px;">
+      <input type="hidden" name="resumen" value="{{ resumen|e }}">
+      <button type="submit">💾 Descargar resultado (.txt)</button>
+      <a class="button" href="{{ url_for('index') }}">🔙 Analizar otro texto</a>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Analizador Léxico + Autocorrector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>🔠 Analizador Léxico + Autocorrector de Texto</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash">
+        {% for category, msg in messages %}
+          <div class="alert {{ category }}">{{ msg }}</div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('analizar') }}" method="post">
+      <label for="texto">Ingresa el texto a analizar:</label>
+      <textarea id="texto" name="texto" rows="10" required placeholder="Escribe aquí tu texto para analizar..."></textarea>
+
+      <div class="options">
+        <label><input type="checkbox" name="quitar_acentos"> Quitar acentos</label>
+        <label><input type="checkbox" name="minusculas" checked> Convertir a minúsculas</label>
+      </div>
+
+      <div class="actions">
+        <button type="submit">🚀 Analizar texto</button>
+      </div>
+    </form>
+
+    <footer>
+      <small>Proyecto: "Análisis Léxico aplicado a un Autocorrector de Texto" - Versión Optimizada</small>
+    </footer>
+  </div>
+</body>
+</html>
